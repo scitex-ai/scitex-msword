@@ -74,6 +74,40 @@ sxm.create_post_import_hook(doc)
 sxm.register_profile("my-style", {...})
 ```
 
+### Writer blocks (`save_docx` input)
+
+`save_docx({"blocks": [...]}, path, profile=..., template_path=...)` writes
+one Word element per block. With `template_path`, the template's styles and
+its section properties (page size, margins, header/footer) are kept; only
+its body content is replaced.
+
+| `type` | Keys |
+|---|---|
+| `paragraph` (default) | `text` or `runs`; optional `style` |
+| `heading` | `text` or `runs`, `level` (default 1); optional `style` |
+| `list-item` | `text`, `list_type` (`bullet` / `numbered`); optional `style` |
+| `caption` | `text` or `caption_type` + `number` + `caption_text`; optional `style` |
+| `reference-paragraph` | `ref_text`, `ref_number` |
+| `table` | `rows` (cells: str, or list of runs); optional `header` (bool, first row bold), `style` (default `"Table Grid"`) |
+| `image` | `data` or `image_hash`, `width_inches` |
+| `page-break` | none |
+
+A run is `{"text": ..., "bold": bool, "italic": bool, "underline": bool,
+"font_size": pt, "font_name": str}`. An explicit `style` must name a style
+that exists in the document (paragraph style for text blocks, table style for
+tables); otherwise `save_docx` raises `ValueError`. Without `style`, the
+profile's styles apply as before.
+
+```python
+sxm.save_docx({"blocks": [
+    {"type": "heading", "level": 1, "text": "Article 1", "style": "Article"},
+    {"type": "paragraph", "runs": [{"text": "Scope: ", "bold": True},
+                                   {"text": "all staff."}]},
+    {"type": "table", "header": True, "rows": [["Item", "Rule"], ["Leave", "20 days"]]},
+    {"type": "page-break"},
+]}, "handbook.docx", template_path="company-template.docx")
+```
+
 ### Review / dogfooding helpers (unreleased)
 
 ```python
