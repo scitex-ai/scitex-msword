@@ -197,7 +197,7 @@ column widths, fonts, and heading numbering applied automatically.
 the umbrella with `pip install scitex[msword]` to use as
 `scitex.msword` (Python) or `scitex msword ...` (CLI).
 
->Four Freedoms for Research
+>Four Freedoms for Scientific Research
 >
 >0. The freedom to **run** your research anywhere — your machine, your terms.
 >1. The freedom to **study** how every step works — from raw data to final manuscript.
