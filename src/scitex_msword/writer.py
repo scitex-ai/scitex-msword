@@ -22,8 +22,8 @@ try:
     import docx
     from docx.document import Document as DocxDocument
     from docx.enum.style import WD_STYLE_TYPE
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.shared import Cm, Inches, Pt
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, Pt
 
     DOCX_AVAILABLE = True
     _DOCX_IMPORT_ERROR = None
@@ -116,9 +116,20 @@ class WordWriter:
         doc.save(str(path))
 
     def _clear_document_content(self, doc: DocxDocument) -> None:
-        """Clear document content while preserving styles."""
-        for element in doc.element.body[:]:
-            doc.element.body.remove(element)
+        """Clear body content while preserving styles and section properties.
+
+        The body's trailing ``w:sectPr`` carries page size, margins,
+        orientation and header/footer references; it is kept so the
+        output inherits the template's page setup.
+        """
+        body = doc.element.body
+        children = list(body)
+        keep = None
+        if children and children[-1].tag == qn("w:sectPr"):
+            keep = children[-1]
+        for element in children:
+            if element is not keep:
+                body.remove(element)
 
     def _add_block(
         self,
@@ -130,12 +141,22 @@ class WordWriter:
         btype = block.get("type", "paragraph")
         text = block.get("text", "")
 
-        if not text and btype not in ("table", "image"):
+        if btype == "page-break":
+            doc.add_page_break()
+            return
+
+        if not text and not block.get("runs") and btype not in ("table", "image"):
             return
 
         if btype == "heading":
             level = block.get("level", 1)
-            self._add_heading(doc, text, level)
+            self._add_heading(
+                doc,
+                text,
+                level,
+                runs=block.get("runs"),
+                style=self._resolve_style(doc, block, WD_STYLE_TYPE.PARAGRAPH),
+            )
 
         elif btype == "caption":
             self._add_caption(doc, block)
@@ -154,49 +175,113 @@ class WordWriter:
 
         else:
             # Default: paragraph
-            self._add_paragraph(doc, text, block.get("runs"))
+            self._add_paragraph(
+                doc,
+                text,
+                block.get("runs"),
+                style=self._resolve_style(doc, block, WD_STYLE_TYPE.PARAGRAPH),
+            )
+
+    def _resolve_style(
+        self,
+        doc: DocxDocument,
+        block: Dict[str, Any],
+        style_type: Any,
+    ) -> Optional[str]:
+        """Return the block's explicit ``style`` override, validated.
+
+        Returns None when the block has no ``style`` key. Raises
+        ValueError when the named style is missing from the document
+        or is of the wrong kind (e.g. a table style on a paragraph).
+        """
+        style_name = block.get("style")
+        if style_name is None:
+            return None
+        btype = block.get("type", "paragraph")
+        try:
+            style = doc.styles[style_name]
+        except KeyError:
+            raise ValueError(
+                f"Style {style_name!r} requested by a {btype!r} block does "
+                "not exist in the document (check the template)."
+            ) from None
+        if style.type != style_type:
+            raise ValueError(
+                f"Style {style_name!r} is a {style.type} style; a {btype!r} "
+                f"block needs a {style_type} style."
+            )
+        return style_name
+
+    @staticmethod
+    def _add_runs(
+        p: Any,
+        runs: List[Dict[str, Any]],
+        bold: bool = False,
+    ) -> None:
+        """Append formatted runs to a paragraph.
+
+        Run keys: text, bold, italic, underline, font_size, font_name.
+        ``bold=True`` forces every run bold (used for table header rows).
+        """
+        for run_data in runs:
+            run = p.add_run(run_data.get("text", ""))
+            if bold or run_data.get("bold"):
+                run.bold = True
+            if run_data.get("italic"):
+                run.italic = True
+            if run_data.get("underline"):
+                run.underline = True
+            if run_data.get("font_size"):
+                run.font.size = Pt(run_data["font_size"])
+            if run_data.get("font_name"):
+                run.font.name = run_data["font_name"]
 
     def _add_heading(
         self,
         doc: DocxDocument,
         text: str,
         level: int,
+        runs: Optional[List[Dict[str, Any]]] = None,
+        style: Optional[str] = None,
     ) -> None:
-        """Add a heading paragraph at the given logical level."""
-        style_name = self.profile.heading_styles.get(level)
+        """Add a heading paragraph at the given logical level.
+
+        ``style`` (already validated) overrides the profile's heading style;
+        ``runs`` (if given) replaces ``text`` with formatted runs.
+        """
+        style_name = style or self.profile.heading_styles.get(level)
+        body_text = "" if runs else text
 
         if style_name and self._style_exists(doc, style_name):
-            p = doc.add_paragraph(text)
+            p = doc.add_paragraph(body_text)
             p.style = style_name
         else:
             # Fallback to built-in heading
-            doc.add_heading(text, level=min(level, 9))
+            p = doc.add_heading(body_text, level=min(level, 9))
+        if runs:
+            self._add_runs(p, runs)
 
     def _add_paragraph(
         self,
         doc: DocxDocument,
         text: str,
         runs: Optional[List[Dict[str, Any]]] = None,
+        style: Optional[str] = None,
     ) -> None:
-        """Add a paragraph with optional formatted runs."""
+        """Add a paragraph with optional formatted runs.
+
+        ``style`` (already validated) overrides the profile's normal style.
+        """
         p = doc.add_paragraph()
 
         if runs:
-            # Add formatted runs
-            for run_data in runs:
-                run = p.add_run(run_data.get("text", ""))
-                if run_data.get("bold"):
-                    run.bold = True
-                if run_data.get("italic"):
-                    run.italic = True
-                if run_data.get("underline"):
-                    run.underline = True
-                if run_data.get("font_size"):
-                    run.font.size = Pt(run_data["font_size"])
-                if run_data.get("font_name"):
-                    run.font.name = run_data["font_name"]
+            self._add_runs(p, runs)
         else:
             p.add_run(text)
+
+        if style:
+            p.style = style
+            return
 
         # Apply normal style
         if self._style_exists(doc, self.profile.normal_style):
@@ -224,6 +309,11 @@ class WordWriter:
             full_text = block.get("text", caption_text)
 
         p = doc.add_paragraph(full_text)
+
+        override = self._resolve_style(doc, block, WD_STYLE_TYPE.PARAGRAPH)
+        if override:
+            p.style = override
+            return
 
         if self._style_exists(doc, self.profile.caption_style):
             try:
@@ -258,22 +348,39 @@ class WordWriter:
         doc: DocxDocument,
         block: Dict[str, Any],
     ) -> None:
-        """Add a table."""
+        """Add a table.
+
+        Block keys: ``rows`` (list of rows; each cell is a str or a list of
+        run dicts), optional ``header`` (bool, first row bold) and optional
+        ``style`` (table style name; defaults to "Table Grid").
+        """
         rows = block.get("rows", [])
         if not rows:
             return
+
+        style = self._resolve_style(doc, block, WD_STYLE_TYPE.TABLE)
+        header = bool(block.get("header", False))
 
         num_rows = len(rows)
         num_cols = len(rows[0]) if rows else 0
 
         table = doc.add_table(rows=num_rows, cols=num_cols)
-        table.style = "Table Grid"
+        table.style = style or "Table Grid"
 
         for i, row_data in enumerate(rows):
             row = table.rows[i]
-            for j, cell_text in enumerate(row_data):
-                if j < len(row.cells):
-                    row.cells[j].text = str(cell_text)
+            bold = header and i == 0
+            for j, cell_value in enumerate(row_data):
+                if j >= len(row.cells):
+                    continue
+                cell = row.cells[j]
+                if isinstance(cell_value, list):
+                    self._add_runs(cell.paragraphs[0], cell_value, bold=bold)
+                else:
+                    cell.text = str(cell_value)
+                    if bold:
+                        for run in cell.paragraphs[0].runs:
+                            run.bold = True
 
     def _add_image(
         self,
@@ -306,6 +413,11 @@ class WordWriter:
         list_type = block.get("list_type", "bullet")
 
         p = doc.add_paragraph(text)
+
+        override = self._resolve_style(doc, block, WD_STYLE_TYPE.PARAGRAPH)
+        if override:
+            p.style = override
+            return
 
         style_key = "bullet" if list_type == "bullet" else "numbered"
         style_name = self.profile.list_styles.get(style_key)
