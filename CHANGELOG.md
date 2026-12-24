@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Write the skill pages "Quick Start" and "Python API", which were empty templates. The other pages
+  name the functions that exist (`load_docx`, `save_docx`). The help and the pages no longer name
+  configuration files, which were never read.
+
 - Require the full `[all,dev]` profile in PR and post-merge tests; stop if installation fails.
 
 - Render DOCX-to-LaTeX conversion steps and caption-linking options as properly separated lists.

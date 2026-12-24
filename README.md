@@ -68,10 +68,11 @@ sxm.link_captions_to_images(doc)
 sxm.link_captions_to_images_by_proximity(doc)
 sxm.normalize_section_headings(doc)
 sxm.validate_document(doc)
-sxm.create_post_import_hook(doc)
+hook = sxm.create_post_import_hook(sxm.normalize_section_headings)   # for a profile
 
 # Register custom profile
-sxm.register_profile("my-style", {...})
+from dataclasses import replace
+sxm.register_profile(replace(sxm.get_profile("generic"), name="my-style"))
 ```
 
 ### Review / dogfooding helpers (unreleased)
@@ -109,7 +110,7 @@ import docx
 import scitex_msword as sxm
 
 # 1. Turn Word's "Track Changes" switch on, so subsequent operator edits
-#    are recorded as revisions (writes <w:trackChanges/> to settings.xml).
+#    are recorded as revisions (writes <w:trackRevisions/> to settings.xml).
 doc = docx.Document("draft.docx")
 sxm.enable_track_changes(doc, enabled=True)
 sxm.is_track_changes_enabled(doc)        # True
@@ -149,7 +150,8 @@ Tools exposed: `diff_docx_tool`, `mark_additions_tool`,
 
 ## Status
 
-Standalone fork of `scitex.msword`. Only runtime dep is `python-docx`. The
+Standalone fork of `scitex.msword`. Runtime deps are `python-docx`,
+`click` and `scitex-logging`. The
 umbrella `scitex.msword` import path is preserved via a `sys.modules`-alias
 bridge. `convert_docx_to_tex` lazily imports `scitex.tex`, so it works only
 when the umbrella package is also installed.
