@@ -7,6 +7,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+- A table whose later rows have more cells than the first keeps them all. They were left out without a word.
+- `save_docx(..., template_path=...)` keeps the template's section properties (page size, margins, header/footer); previously clearing the template body dropped them.
+- Writer blocks accept an explicit `style` (paragraph, heading, list-item, caption, table); a style missing from the document raises `ValueError`.
+- New `{"type": "page-break"}` writer block.
+- Table blocks accept `header: true` (bold first row) and cells given as run lists; headings accept `runs`.
+- Paragraph and heading blocks given only `runs` (no `text`) are written instead of silently skipped.
+
 - Require the full `[all,dev]` profile in PR and post-merge tests; stop if installation fails.
 
 - Render DOCX-to-LaTeX conversion steps and caption-linking options as properly separated lists.
