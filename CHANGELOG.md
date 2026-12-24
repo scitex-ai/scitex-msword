@@ -13,6 +13,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   environment. That file stayed there afterwards, and every start of Python printed
   an error where `coverage` was not installed. Child processes are now measured by
   coverage's own setting in `pyproject.toml`.
+- Write the skill pages "Quick Start" and "Python API", which were empty templates. The other pages
+  name the functions that exist (`load_docx`, `save_docx`). The help and the pages no longer name
+  configuration files, which were never read.
 
 ## [0.4.1] - 2026-12-24
 
