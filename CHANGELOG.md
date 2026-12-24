@@ -7,6 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Running the tests no longer writes a `.pth` file into the site-packages of the
+  environment. That file stayed there afterwards, and every start of Python printed
+  an error where `coverage` was not installed. Child processes are now measured by
+  coverage's own setting in `pyproject.toml`.
+
 ## [0.4.1] - 2026-12-24
 
 ### Fixed
@@ -25,13 +32,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Require the full `[all,dev]` profile in PR and post-merge tests; stop if installation fails.
 
 - Render DOCX-to-LaTeX conversion steps and caption-linking options as properly separated lists.
-
-### Fixed
-
-- Running the tests no longer writes a `.pth` file into the site-packages of the
-  environment. That file stayed there afterwards, and every start of Python printed
-  an error where `coverage` was not installed. Child processes are now measured by
-  coverage's own setting in `pyproject.toml`.
 
 ## [0.3.3] - 2026-10-08
 
