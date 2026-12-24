@@ -362,7 +362,8 @@ class WordWriter:
         header = bool(block.get("header", False))
 
         num_rows = len(rows)
-        num_cols = len(rows[0]) if rows else 0
+        # The longest row decides: a cell must never be left out silently.
+        num_cols = max(1, *(len(row) for row in rows))
 
         table = doc.add_table(rows=num_rows, cols=num_cols)
         table.style = style or "Table Grid"
@@ -371,8 +372,6 @@ class WordWriter:
             row = table.rows[i]
             bold = header and i == 0
             for j, cell_value in enumerate(row_data):
-                if j >= len(row.cells):
-                    continue
                 cell = row.cells[j]
                 if isinstance(cell_value, list):
                     self._add_runs(cell.paragraphs[0], cell_value, bold=bold)

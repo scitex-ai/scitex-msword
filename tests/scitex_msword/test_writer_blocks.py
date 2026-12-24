@@ -212,6 +212,15 @@ class TestTableBlocks:
         runs = [r for c in table.rows[0].cells for r in c.paragraphs[0].runs]
         assert [r.bold for r in runs] == [None, None]
 
+    @pytest.mark.parametrize("rows", [[["a"], ["b", "c", "d"]], [[], ["b", "c"]]])
+    def test_no_cell_of_a_longer_row_is_left_out(self, tmp_path, rows):
+        # Arrange
+        blocks = [{"type": "table", "rows": rows}]
+        # Act
+        doc = _save(blocks, tmp_path)
+        # Assert
+        assert [c.text for c in doc.tables[0].rows[1].cells] == rows[1]
+
     def test_table_header_true_bolds_first_row(self, tmp_path):
         # Arrange
         block = {"type": "table", "header": True, "rows": [["H1", "H2"], ["a", "b"]]}
