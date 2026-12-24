@@ -7,6 +7,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-24
+
+### Fixed
+- The release job runs on every runner of ours: it asked for a folder that only one
+  cluster has, so 0.4.0 was tagged but never reached PyPI. The content is that of 0.4.0.
+
 ## [0.4.0] - 2026-12-24
 
 - A table whose later rows have more cells than the first keeps them all. They were left out without a word.
