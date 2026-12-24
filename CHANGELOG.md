@@ -7,9 +7,30 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Running the tests no longer writes a `.pth` file into the site-packages of the
+  environment. That file stayed there afterwards, and every start of Python printed
+  an error where `coverage` was not installed. Child processes are now measured by
+  coverage's own setting in `pyproject.toml`.
 - Write the skill pages "Quick Start" and "Python API", which were empty templates. The other pages
   name the functions that exist (`load_docx`, `save_docx`). The help and the pages no longer name
   configuration files, which were never read.
+
+## [0.4.1] - 2026-12-24
+
+### Fixed
+- The release job runs on every runner of ours: it asked for a folder that only one
+  cluster has, so 0.4.0 was tagged but never reached PyPI. The content is that of 0.4.0.
+
+## [0.4.0] - 2026-12-24
+
+- A table whose later rows have more cells than the first keeps them all. They were left out without a word.
+- `save_docx(..., template_path=...)` keeps the template's section properties (page size, margins, header/footer); previously clearing the template body dropped them.
+- Writer blocks accept an explicit `style` (paragraph, heading, list-item, caption, table); a style missing from the document raises `ValueError`.
+- New `{"type": "page-break"}` writer block.
+- Table blocks accept `header: true` (bold first row) and cells given as run lists; headings accept `runs`.
+- Paragraph and heading blocks given only `runs` (no `text`) are written instead of silently skipped.
 
 - Require the full `[all,dev]` profile in PR and post-merge tests; stop if installation fails.
 
