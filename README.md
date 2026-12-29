@@ -34,15 +34,36 @@ pip install scitex-msword
 ## Quick Start
 
 ```python
+from docx import Document
+from scitex_msword import load_docx
+
+document = Document()
+document.add_paragraph("Practice measurements.")
+document.save("practice.docx")
+
+result = load_docx("practice.docx", profile="generic")
+print(result["blocks"][0]["text"])
+```
+
+It prints:
+
+```text
+Practice measurements.
+```
+
+### More functions
+
+```python
 import scitex_msword as sxm
 
+# input.docx and manuscript.docx: paths to existing Word files.
 # Word -> intermediate JSON-like document
 doc = sxm.load_docx("input.docx", profile="generic")
 
 # JSON-like document -> Word (apply a journal style)
 sxm.save_docx(doc, "output.docx", profile="mdpi-ijerph")
 
-# DOCX -> LaTeX (requires the umbrella `scitex` package for the .tex export step)
+# DOCX -> LaTeX (requires `pip install scitex-tex` for the .tex export step)
 sxm.convert_docx_to_tex(
     "manuscript.docx", "manuscript.tex",
     profile="resna-2025", image_dir="figures",
