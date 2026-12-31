@@ -6,7 +6,7 @@ name: pr-ci
 # in release-ci.yml.
 #
 # L1 concurrency — cancel superseded PR runs.
-# L3 path filters — skip docs/skills/examples/markdown-only PRs.
+# L3 path filters — validate the root README along with code changes.
 # L4 conditional matrix — full ["3.11", "3.12", "3.13"] on PR (this trigger).
 # L5a uv-managed Python (`uv python install` + `uv venv --python`) so the
 #     matrix leg is not bound to the runner's system Python.
@@ -16,14 +16,16 @@ name: pr-ci
 on:
   pull_request:
     branches: [main, develop]
-    paths-ignore:
-      - 'docs/**'
-      - '_skills/**'
-      - 'examples/**'
-      - '**.md'
-      - 'CHANGELOG.*'
-      - '.github/CODEOWNERS'
-      - '.github/ISSUE_TEMPLATE/**'
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!_skills/**'
+      - '!examples/**'
+      - '!**.md'
+      - '!CHANGELOG.*'
+      - '!.github/CODEOWNERS'
+      - '!.github/ISSUE_TEMPLATE/**'
+      - 'README.md'
   workflow_dispatch:
 
 concurrency:
@@ -33,7 +35,7 @@ concurrency:
 jobs:
   import-smoke:
     name: import-smoke-on-ubuntu-py3-12
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
@@ -53,7 +55,7 @@ jobs:
         run: .venv/bin/scitex-msword --help
   dep-hygiene-smoke:
     name: dep-hygiene-smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
@@ -72,7 +74,7 @@ jobs:
 
   tests:
     name: pytest-matrix-on-ubuntu-py${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -108,7 +110,7 @@ jobs:
 
   audit:
     name: audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

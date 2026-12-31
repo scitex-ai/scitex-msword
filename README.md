@@ -34,15 +34,36 @@ pip install scitex-msword
 ## Quick Start
 
 ```python
+from docx import Document
+from scitex_msword import load_docx
+
+document = Document()
+document.add_paragraph("Practice measurements.")
+document.save("practice.docx")
+
+result = load_docx("practice.docx", profile="generic")
+print(result["blocks"][0]["text"])
+```
+
+It prints:
+
+```text
+Practice measurements.
+```
+
+### More functions
+
+```python
 import scitex_msword as sxm
 
+# input.docx and manuscript.docx: paths to existing Word files.
 # Word -> intermediate JSON-like document
 doc = sxm.load_docx("input.docx", profile="generic")
 
 # JSON-like document -> Word (apply a journal style)
 sxm.save_docx(doc, "output.docx", profile="mdpi-ijerph")
 
-# DOCX -> LaTeX (requires the umbrella `scitex` package for the .tex export step)
+# DOCX -> LaTeX (requires `pip install scitex-tex` for the .tex export step)
 sxm.convert_docx_to_tex(
     "manuscript.docx", "manuscript.tex",
     profile="resna-2025", image_dir="figures",
@@ -68,10 +89,45 @@ sxm.link_captions_to_images(doc)
 sxm.link_captions_to_images_by_proximity(doc)
 sxm.normalize_section_headings(doc)
 sxm.validate_document(doc)
-sxm.create_post_import_hook(doc)
+hook = sxm.create_post_import_hook(sxm.normalize_section_headings)   # for a profile
 
 # Register custom profile
-sxm.register_profile("my-style", {...})
+from dataclasses import replace
+sxm.register_profile(replace(sxm.get_profile("generic"), name="my-style"))
+```
+
+### Writer blocks (`save_docx` input)
+
+`save_docx({"blocks": [...]}, path, profile=..., template_path=...)` writes
+one Word element per block. With `template_path`, the template's styles and
+its section properties (page size, margins, header/footer) are kept; only
+its body content is replaced.
+
+| `type` | Keys |
+|---|---|
+| `paragraph` (default) | `text` or `runs`; optional `style` |
+| `heading` | `text` or `runs`, `level` (default 1); optional `style` |
+| `list-item` | `text`, `list_type` (`bullet` / `numbered`); optional `style` |
+| `caption` | `text` or `caption_type` + `number` + `caption_text`; optional `style` |
+| `reference-paragraph` | `ref_text`, `ref_number` |
+| `table` | `rows` (cells: str, or list of runs); optional `header` (bool, first row bold), `style` (default `"Table Grid"`) |
+| `image` | `data` or `image_hash`, `width_inches` |
+| `page-break` | none |
+
+A run is `{"text": ..., "bold": bool, "italic": bool, "underline": bool,
+"font_size": pt, "font_name": str}`. An explicit `style` must name a style
+that exists in the document (paragraph style for text blocks, table style for
+tables); otherwise `save_docx` raises `ValueError`. Without `style`, the
+profile's styles apply as before.
+
+```python
+sxm.save_docx({"blocks": [
+    {"type": "heading", "level": 1, "text": "Article 1", "style": "Article"},
+    {"type": "paragraph", "runs": [{"text": "Scope: ", "bold": True},
+                                   {"text": "all staff."}]},
+    {"type": "table", "header": True, "rows": [["Item", "Rule"], ["Leave", "20 days"]]},
+    {"type": "page-break"},
+]}, "handbook.docx", template_path="company-template.docx")
 ```
 
 ### Review / dogfooding helpers (unreleased)
@@ -109,7 +165,7 @@ import docx
 import scitex_msword as sxm
 
 # 1. Turn Word's "Track Changes" switch on, so subsequent operator edits
-#    are recorded as revisions (writes <w:trackChanges/> to settings.xml).
+#    are recorded as revisions (writes <w:trackRevisions/> to settings.xml).
 doc = docx.Document("draft.docx")
 sxm.enable_track_changes(doc, enabled=True)
 sxm.is_track_changes_enabled(doc)        # True
@@ -149,7 +205,8 @@ Tools exposed: `diff_docx_tool`, `mark_additions_tool`,
 
 ## Status
 
-Standalone fork of `scitex.msword`. Only runtime dep is `python-docx`. The
+Standalone fork of `scitex.msword`. Runtime deps are `python-docx`,
+`click` and `scitex-logging`. The
 umbrella `scitex.msword` import path is preserved via a `sys.modules`-alias
 bridge. `convert_docx_to_tex` lazily imports `scitex.tex`, so it works only
 when the umbrella package is also installed.

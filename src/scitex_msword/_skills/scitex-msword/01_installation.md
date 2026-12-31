@@ -11,4 +11,7 @@ tags: [scitex-msword-installation]
 pip install scitex-msword
 ```
 
-System requirements: Python ≥ 3.11.
+System requirements: Python ≥ 3.10.
+
+The MCP server needs `scitex-msword[mcp]`; `convert_docx_to_tex` needs
+`scitex-tex`.

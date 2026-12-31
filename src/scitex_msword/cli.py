@@ -73,14 +73,8 @@ def _print_help_recursive(ctx: click.Context, _param, value):
 _ROOT_HELP = f"""scitex-msword (v{__version__}) — MS Word (.docx) reader/writer with
 journal-style profiles and Track-Changes-aware edits.
 
-\b
-Configuration precedence (highest -> lowest):
-  1. Explicit CLI flags
-  2. ./pyproject.toml [tool.scitex_msword]
-  3. ./config.yaml (project-local)
-  4. $SCITEX_MSWORD_CONFIG (path to a YAML file)
-  5. ~/.scitex/msword/config.yaml (user-wide)
-  6. Built-in defaults
+It reads no configuration file. Shell completion is kept below
+~/.scitex/msword/runtime (or $SCITEX_DIR).
 
 \b
 Example:

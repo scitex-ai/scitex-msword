@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: 2025-12-11 15:15:00
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/msword/__init__.py
 
 """
 MS Word (DOCX) import/export utilities for SciTeX.

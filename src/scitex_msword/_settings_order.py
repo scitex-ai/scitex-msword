@@ -9,10 +9,7 @@
 
 Word silently ignores some ``word/settings.xml`` children when they
 appear out of the schema-prescribed order, and silently ignores some
-elements outright when the wrong name is used. proj-grant 2026-06-04
-(lost ~1h on the BOOST v37 build) flagged the ordering bug for the
-trackRevisions toggle; the second pass on BOOST v40 surfaced that the
-v0.3.0 release was emitting ``<w:trackChanges/>`` (CT_HdrFtr
+elements outright when the wrong name is used. Version 0.3.0 emitted ``<w:trackChanges/>`` (CT_HdrFtr
 §17.10.1.84 — a different element entirely) instead of the actual
 toggle ``<w:trackRevisions/>`` (CT_Settings §17.15.1.92). Both
 mistakes are addressed by this module owning placement decisions for
@@ -36,8 +33,7 @@ _W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 # The ECMA-376 sequence is long. For the placements ``track_changes``
 # performs we only need the children that may legitimately precede
 # each target (anchor before) and those that may follow (anchor after).
-# Confirmed against Word's own emission on a manually-toggled document
-# (proj-grant draft_v39 reference): the ordered tail is …,
+# The ordered tail is …,
 # stylePaneSortMethod, trackRevisions, doNotTrackFormatting,
 # documentProtection, …
 _SETTINGS_CHILDREN_BEFORE_TRACK_REVISIONS = (
@@ -158,7 +154,7 @@ def ensure_document_protection_for_tracked_changes(settings_el, make_w) -> None:
     """Ensure ``<w:documentProtection w:edit="trackedChanges" w:enforcement="0"/>``.
 
     Mirrors what desktop Word writes when the user toggles Track
-    Changes on (proj-grant draft_v39 reference). The element is
+    Changes on. The element is
     informational (``enforcement=0`` = state-only, not locked) but
     matching Word's emission improves round-trip compatibility.
 
