@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: 2025-12-11 15:15:00
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/msword/profiles.py
 
 """
 Profiles for mapping MS Word styles to SciTeX writer structures.
@@ -272,8 +271,7 @@ def _boost_2026_profile() -> BaseWordProfile:
     """
     JST BOOST 2026 grant application template profile.
 
-    Layout convention (per the BOOST v40 / proj-grant dogfooding spec
-    — v0.3.1 corrects v0.3.0's width-form + slot-routing bugs):
+    Layout convention (v0.3.1 corrected the font names and slots):
 
     - Regular body text: 10.5pt ＭＳ 明朝 (MS Mincho, full-width form)
     - Bold runs / headings: 10.5pt ＭＳ ゴシック (MS Gothic, full-width

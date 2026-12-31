@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: 2025-12-11 16:45:00
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/msword/utils.py
 
 """
 Utility functions for processing MS Word documents.

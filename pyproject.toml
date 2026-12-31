@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-msword"
-version = "0.4.1"
+version = "0.4.2"
 description = "MS Word (.docx) reader/writer with journal-style profiles (MDPI, IEEE, Springer, Elsevier, RESNA, IOP) — standalone module from the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.10"
-authors = [{name = "Yusuke Watanabe", email = "ywatanabe@scitex.ai"}]
+authors = [{name = "SciTeX"}]
 keywords = ["scitex", "msword", "docx", "word", "manuscript", "journal-template"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -69,7 +69,7 @@ Documentation = "https://scitex-msword.readthedocs.io"
 where = ["src"]
 
 [tool.setuptools.package-data]
-scitex_msword = ["_skills/**/*.md"]
+scitex_msword = ["_skills/**/*.md", "_sphinx_html/**/*"]
 
 [project.entry-points."scitex_dev.skills"]
 scitex-msword = "scitex_msword"

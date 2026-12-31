@@ -21,15 +21,12 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# WHERE THE CHECKS RUN: the organization variable CI_CHECKS_RUNS_ON, set only for
-# public repositories, names GitHub's own machines (the operator, 25 December 2026).
-# Without it they follow CI_RUNS_ON, our pool. Releases keep CI_RUNS_ON.
 jobs:
   pytest-matrix:
     # New required-status-check context: "pytest-matrix / pytest-matrix-on-ubuntu-py<X.YY>"
     uses: scitex-ai/.github/.github/workflows/pytest-matrix.yml@main
     with:
-      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}
       xdist_workers: '4'
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -38,16 +35,16 @@ jobs:
     # New required-status-check context: "import-smoke / import-smoke-on-ubuntu-py3-12"
     uses: scitex-ai/.github/.github/workflows/import-smoke.yml@main
     with:
-      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}
 
   quality-audit:
     # New required-status-check context: "quality-audit / audit"
     uses: scitex-ai/.github/.github/workflows/quality-audit.yml@main
     with:
-      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}
 
   rtd-sphinx-build:
     # New required-status-check context: "rtd-sphinx-build / docs-sphinx"
     uses: scitex-ai/.github/.github/workflows/rtd-sphinx-build.yml@main
     with:
-      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || '["ubuntu-24.04"]' }}

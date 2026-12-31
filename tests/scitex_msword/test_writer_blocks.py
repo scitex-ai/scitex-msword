@@ -21,6 +21,39 @@ A4_HEIGHT = Mm(297)
 HEADER_TEXT = "Corporate Policy Handbook"
 
 
+@pytest.mark.parametrize(
+    ("block", "expected"),
+    [
+        (
+            {
+                "type": "caption",
+                "caption_type": "figure",
+                "number": 2,
+                "caption_text": "Results",
+            },
+            "Figure 2. Results",
+        ),
+        (
+            {
+                "type": "reference-paragraph",
+                "ref_number": 3,
+                "ref_text": "Sample reference",
+            },
+            "[3] Sample reference",
+        ),
+    ],
+)
+def test_writes_blocks_with_type_specific_text(tmp_path, block, expected):
+    # Arrange
+    blocks = [block]
+
+    # Act
+    doc = _save(blocks, tmp_path)
+
+    # Assert
+    assert [paragraph.text for paragraph in doc.paragraphs] == [expected]
+
+
 @pytest.fixture
 def styled_template(tmp_path: Path) -> Path:
     """A .docx template with A4 page, a header, a margin, custom styles,

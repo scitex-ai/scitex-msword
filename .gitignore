@@ -28,3 +28,12 @@ docs/sphinx/api/
 # Local sprint reports / scratch notes; not tracked.
 GITIGNORED/
 .coverage.*
+
+# Build state and fonts omitted from the packaged Sphinx HTML.
+src/*/_sphinx_html/.buildinfo
+src/*/_sphinx_html/.doctrees/
+src/*/_sphinx_html/_sources/
+src/*/_sphinx_html/**/*.woff*
+src/*/_sphinx_html/**/*.ttf
+src/*/_sphinx_html/**/*.eot
+src/*/_sphinx_html/**/*.otf

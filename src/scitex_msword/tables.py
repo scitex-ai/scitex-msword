@@ -15,8 +15,7 @@ inserts it as the next sibling of a target paragraph. When the source
 document already has Track Changes enabled, each generated ``<w:tr>``
 is marked as an inserted row by emitting
 ``<w:trPr><w:ins .../></w:trPr>`` so that Word surfaces the new rows
-as accept/reject-able revisions — matching the dogfood-time pattern
-proj-grant's ``build_v43.py`` shipped in BOOST today.
+as revisions that reviewers can accept or reject.
 
 OOXML refs:
 
@@ -286,8 +285,7 @@ def insert_table_after_paragraph(
         header when ``header_row=True``.
     col_widths_dxa : sequence of int, default ``(3000, 6000)``
         Column widths in dxa (twentieths of a point). Length sets the
-        column count. Default reproduces the 2-col 1:2 layout used by
-        proj-grant's ``build_v43.py``.
+        column count. The default uses two columns in a 1:2 ratio.
     header_row : bool, default ``True``
         When ``True``, row 0 is styled with ``header_font`` + bold; the
         body rows use ``body_font`` without bold.
