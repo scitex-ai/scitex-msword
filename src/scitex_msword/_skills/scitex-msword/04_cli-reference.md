@@ -160,6 +160,3 @@ Each cell carries `<w:tcPr><w:tcW w:type="dxa"/><w:vAlign
 w:val="center"/></w:tcPr>` and a single paragraph whose run has
 `<w:rPr><w:rFonts ascii/eastAsia/hAnsi/cs/><w:sz/><w:szCs/></w:rPr>`
 (`<w:b/><w:bCs/>` added when `header_row` and row 0).
-
-This element shape is byte-identical to what proj-grant's
-`build_v43.py` ships in BOOST today — the canonical pattern.

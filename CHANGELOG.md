@@ -7,15 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2] - 2027-01-01
+
 ### Fixed
 
-- Running the tests no longer writes a `.pth` file into the site-packages of the
-  environment. That file stayed there afterwards, and every start of Python printed
-  an error where `coverage` was not installed. Child processes are now measured by
-  coverage's own setting in `pyproject.toml`.
-- Write the skill pages "Quick Start" and "Python API", which were empty templates. The other pages
-  name the functions that exist (`load_docx`, `save_docx`). The help and the pages no longer name
-  configuration files, which were never read.
+- Write captions supplied as `caption_text` and references supplied as `ref_text`.
+- Update the quick start and Python API guide to match the package.
+- Keep test coverage setup out of the Python environment's site-packages.
 
 ## [0.4.1] - 2026-12-24
 
@@ -45,17 +43,13 @@ imports the v1 `mcp.server.fastmcp` path; mcp 2.x renamed it).
 
 ## [0.3.2] - 2026-06-04
 
-Table insertion API + first CLI subcommand. Lifts the canonical
-`build_modules_table` / `fix_comment_24_p17` pattern from proj-grant's
-`build_v43.py` (BOOST 2026 dogfood) into sxm public surface, with
-Track-Changes-aware row markers and full Python / CLI / MCP parity.
+Insert tables with tracked row insertions through Python, the CLI, or MCP.
 
 ### Added — `insert_table_after_paragraph`
 
 A pure-lxml `<w:tbl>` builder that inserts a Word table immediately
 after `doc.paragraphs[paragraph_index]` via `Paragraph._p.addnext()`.
-Signature matches the proj-grant reference verbatim plus optional
-Track-Changes wiring:
+Python signature:
 
 ```python
 insert_table_after_paragraph(
@@ -202,16 +196,10 @@ save_with_track_changes_on(
 - `track_revisions=False` is the clean-export path on
   `save_with_track_changes_on`: strips both elements before saving.
 
-### Added — committed Word-emitted ground-truth fixture
+### Added
 
-`tests/scitex_msword/fixtures/track_changes/word_groundtruth_settings.xml`
-is the `word/settings.xml` Word itself wrote when the operator
-manually toggled Track Changes ON during the BOOST v40 dogfood. The
-new `TestTrackRevisionsAgainstVendoredWordGroundTruth` class pins
-the writer against this committed reference, closing the
-self-consistent-wrong-name blind-spot that let the trackChanges /
-trackRevisions bug ship from v0.2.0 through v0.3.0. Full provenance
-+ sha256 in the fixtures `README.md`.
+- Test the Track Changes setting name and protection attributes independently
+  of the writer's output.
 
 ### Internal
 
@@ -245,8 +233,7 @@ public surfaces — `sxm.hooks`, `save_with_track_changes_on`,
   `POST_SAVE` hooks are read-only and signal violations by raising
   `Issue` (also an `Exception`). No builtin hooks ship in H1 —
   `SXM-TC001` (track-changes audit) and `SXM-JP001` (Japanese
-  typography) land in H4 / H5. Per proj-grant
-  `design_sxm_hooks_v01.md` + the proj-scitex-dev design-lock thread.
+  typography) are planned.
 - `scitex_msword.save_document(doc, path, profile=None)` — direct save
   path for python-docx `Document` instances. Unlike `save_docx` (which
   round-trips through a SciTeX writer-dict), `save_document` preserves
@@ -267,8 +254,7 @@ public surfaces — `sxm.hooks`, `save_with_track_changes_on`,
 
 ### Changed
 
-- `boost-2026` profile aligned with the proj-grant BOOST v37
-  dogfooding spec: regular body = MS 明朝 (Mincho), bold = MS ゴシック
+- `boost-2026` profile uses regular body = MS 明朝 (Mincho), bold = MS ゴシック
   (Gothic), both at 10.5pt; heading background D9D9D9, line spacing
   1.0, `参考文献` reference title — unchanged. The previous
   `body_font="MS Gothic"` was at odds with the spec; the field now
@@ -277,8 +263,7 @@ public surfaces — `sxm.hooks`, `save_with_track_changes_on`,
   ECMA-376 §17.15.1 `CT_Settings` ordered slot (after the last present
   predecessor, before the first present successor) rather than naively
   appending. Word silently ignored out-of-order elements in some
-  files; this is required for the BOOST v37 workflow (proj-grant lost
-  ~1h to this on v36).
+  files.
 
 ### Internal
 

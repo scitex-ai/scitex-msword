@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: 2025-12-11 15:15:00
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/msword/writer.py
 
 """
 SciTeX writer document -> DOCX converter.
@@ -145,7 +144,13 @@ class WordWriter:
             doc.add_page_break()
             return
 
-        if not text and not block.get("runs") and btype not in ("table", "image"):
+        has_content = (
+            text
+            or block.get("runs")
+            or (btype == "caption" and block.get("caption_text"))
+            or (btype == "reference-paragraph" and block.get("ref_text"))
+        )
+        if not has_content and btype not in ("table", "image"):
             return
 
         if btype == "heading":

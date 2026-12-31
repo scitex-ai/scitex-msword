@@ -233,11 +233,11 @@ class TestSaveWithTrackChangesOnHelper:
         assert observed == ("trackedChanges", "0")
 
 
-_VENDORED_WORD_GROUNDTRUTH_SETTINGS = (
+_EXPECTED_TRACK_REVISIONS_SETTINGS = (
     pathlib.Path(__file__).parent
     / "fixtures"
     / "track_changes"
-    / "word_groundtruth_settings.xml"
+    / "track_revisions_settings.xml"
 )
 
 
@@ -441,59 +441,47 @@ class TestEnableTrackChangesKwargs:
         assert protection is None
 
 
-class TestTrackRevisionsAgainstVendoredWordGroundTruth:
-    """Pins the v0.3.1 trackChanges→trackRevisions fix against a
-    committed Word-emitted ``word/settings.xml`` fixture (extracted
-    from proj-grant draft_v39 — the operator's manual Track Changes
-    ON save during BOOST v40). See
-    ``tests/fixtures/track_changes/README.md`` for full provenance.
-
-    The blind-spot fixed by these tests is that the previous
-    conformance gate asserted our writer's own output, not Word's
-    actual emit — so the self-consistent wrong-name state matched
-    itself in CI and looked fine until proj-grant crashed it on the
-    operator's desktop Word. These pins anchor against bytes Word
-    itself wrote, so a future regression in either direction (back to
-    the wrong name OR away from it) fails CI loudly."""
+class TestTrackRevisionsSettings:
+    """Compare the saved settings with an independently written OOXML example."""
 
     @staticmethod
-    def _parse_groundtruth():
+    def _parse_expected_settings():
         from lxml import etree
 
         return etree.fromstring(
-            _VENDORED_WORD_GROUNDTRUTH_SETTINGS.read_bytes()
+            _EXPECTED_TRACK_REVISIONS_SETTINGS.read_bytes()
         )
 
-    def test_vendored_groundtruth_carries_trackRevisions_element(self):
-        """Word's own emit puts ``<w:trackRevisions/>`` in CT_Settings."""
+    def test_example_carries_trackRevisions_element(self):
+        """The example puts ``<w:trackRevisions/>`` in CT_Settings."""
         # Arrange
         from docx.oxml.ns import qn
 
-        root = self._parse_groundtruth()
+        root = self._parse_expected_settings()
         # Act
         found = root.find(qn("w:trackRevisions"))
         # Assert
         assert found is not None
 
-    def test_vendored_groundtruth_does_not_carry_trackChanges_element(self):
-        """Word's own emit does NOT use ``<w:trackChanges/>`` for the toggle."""
+    def test_example_does_not_carry_trackChanges_element(self):
+        """The example does NOT use ``<w:trackChanges/>`` for the toggle."""
         # Arrange
         from docx.oxml.ns import qn
 
-        root = self._parse_groundtruth()
+        root = self._parse_expected_settings()
         # Act
         found = root.find(qn("w:trackChanges"))
         # Assert
         assert found is None
 
-    def test_vendored_groundtruth_carries_documentProtection_state_only(self):
-        """Word's emit pairs ``<w:trackRevisions/>`` with
+    def test_example_carries_documentProtection_state_only(self):
+        """The example pairs ``<w:trackRevisions/>`` with
         ``<w:documentProtection w:edit="trackedChanges" w:enforcement="0"/>``.
         """
         # Arrange
         from docx.oxml.ns import qn
 
-        root = self._parse_groundtruth()
+        root = self._parse_expected_settings()
         # Act
         protection = root.find(qn("w:documentProtection"))
         observed = (
@@ -507,12 +495,12 @@ class TestTrackRevisionsAgainstVendoredWordGroundTruth:
         # Assert
         assert observed == ("trackedChanges", "0")
 
-    def test_save_with_track_changes_on_matches_word_trackRevisions_slice(
+    def test_save_with_track_changes_on_matches_expected_settings(
         self, tmp_path
     ):
         """``save_with_track_changes_on`` emits the same trackRevisions
         slice (``trackRevisions`` + ``documentProtection edit=trackedChanges
-        enforcement=0``) as Word's own save."""
+        enforcement=0``) as the OOXML example."""
         # Arrange
         pytest.importorskip("docx")
         from docx import Document
@@ -522,7 +510,7 @@ class TestTrackRevisionsAgainstVendoredWordGroundTruth:
         save_with_track_changes_on(Document(), tmp_path / "rc.docx")
         emitted = Document(str(tmp_path / "rc.docx")).settings.element
 
-        groundtruth = self._parse_groundtruth()
+        expected = self._parse_expected_settings()
 
         def _slice(parent):
             wanted = ("trackRevisions", "documentProtection")
@@ -542,34 +530,6 @@ class TestTrackRevisionsAgainstVendoredWordGroundTruth:
             return out
 
         # Act
-        observed = (_slice(emitted), _slice(groundtruth))
+        observed = (_slice(emitted), _slice(expected))
         # Assert
         assert observed[0] == observed[1]
-
-
-# Path resolver kept for the H4 builtin-hooks work where we'll exercise
-# more of the full docx round-trip; today nothing references it.
-def _resolve_draft_v39_reference():
-    """Return the proj-grant draft_v39 reference docx Path or None.
-
-    H4 / SXM-TC001 follow-up will use this to broaden the conformance
-    tests against the entire docx (not just settings.xml).
-    """
-    import os
-
-    candidates = [
-        os.environ.get("SXM_DRAFT_V39_REFERENCE"),
-        "/home/ywatanabe/proj/grant/2026-06-11---2027-04-2032-03"
-        "---20-PERC---1000---BOOST/"
-        "draft_v39_ywata-turned-on-edit-history.docx",
-    ]
-    for raw in candidates:
-        if not raw:
-            continue
-        p = pathlib.Path(raw)
-        if p.exists():
-            return p
-    return None
-
-
-# EOF

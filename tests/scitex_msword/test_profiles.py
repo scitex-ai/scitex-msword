@@ -370,8 +370,7 @@ class TestBoost2026Profile:
 
         The full-width ``ＭＳ`` prefix is what Word's Japanese font
         picker resolves; the half-width ``MS`` form that v0.3.0 shipped
-        did not match a known font in Word's font picker (proj-grant
-        BOOST v40 dogfood).
+        did not match a known font in Word's font picker.
         """
         # Arrange
         from scitex_msword import get_profile

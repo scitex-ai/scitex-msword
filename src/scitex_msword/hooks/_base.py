@@ -44,9 +44,7 @@ class Phase(str, Enum):
 
     Earlier design iterations included separate ``VALIDATE`` and
     ``PRE_LOAD`` phases. ``VALIDATE`` was folded into ``POST_SAVE``
-    (read-only + raise-on-issue contract); ``PRE_LOAD`` was dropped per
-    YAGNI. See proj-grant ``design_sxm_hooks_v01.md`` plus the
-    proj-scitex-dev design-lock thread for the rationale.
+    (read-only and raises on validation issues).
     """
 
     PRE_SAVE = "pre_save"

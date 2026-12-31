@@ -11,8 +11,7 @@
 useful when the source-of-truth is a SciTeX intermediate, but lossy when
 the caller has already done python-docx-level work (table cell XML
 manipulation, embedded image positioning, run-level bold preservation,
-…). proj-grant 2026-06-04: "We need ``save_document(doc, path,
-profile=None)`` that applies profile + hook chain."
+…). Apply the profile and hooks directly with save_document.
 
 This module owns that direct save path. It accepts a live
 ``docx.Document``, optionally applies the profile's advisory layout
@@ -78,7 +77,7 @@ def _apply_profile_to_document_defaults(doc, profile) -> None:
     profile sets are touched (others stay at the document's existing
     defaults).
 
-    Mapping (corrected v0.3.1 per proj-grant BOOST v40 dogfood):
+    Font slots (corrected in v0.3.1):
 
         profile.body_font           → rPrDefault / rPr / rFonts
                                       @w:eastAsia + @w:ascii + @w:hAnsi
@@ -144,8 +143,7 @@ def _apply_bold_font_to_bold_runs(doc, bold_font: str) -> None:
 
     Japanese-grant typography uses a Gothic typeface only on bold runs
     so the bold/heading weight contrast lives in the typeface itself
-    (sans vs serif), not in a synthetic-bold transform. proj-grant
-    BOOST v40 confirmed this is the correct semantics — putting the
+    (sans vs serif), not in a synthetic-bold transform. Putting the
     Gothic font in docDefaults @w:eastAsia (as v0.3.0 did) wrongly
     propagates it to non-bold body paragraphs.
 

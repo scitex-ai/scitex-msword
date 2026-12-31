@@ -313,7 +313,7 @@ def build_server():  # pragma: no cover — exercised by `serve()` integration
         Track Changes off.
 
         ``col_widths_dxa`` defaults to ``[3000, 6000]`` (2-col 1:2
-        layout) — matches proj-grant's ``build_v43.py``. Returns ``out``.
+        layout). Returns ``out``.
         """
         import docx as _docx
 

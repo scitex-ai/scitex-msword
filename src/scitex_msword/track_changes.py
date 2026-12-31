@@ -109,8 +109,7 @@ def enable_track_changes(
     # (which emitted the wrong element name — see the docstring). Both
     # the enabled-True and enabled-False branches drop it: the writer
     # is now idempotent, and a real-world input that ever went through
-    # an older sxm version comes out byte-clean (proj-grant v40→v42
-    # dogfood).
+    # an older sxm version is saved without the stale element.
     for stale in settings_el.findall(qn("w:trackChanges")):
         settings_el.remove(stale)
 
